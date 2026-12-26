@@ -1,0 +1,58 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+ENV/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local env/secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs / temp
+*.log
+*.tmp
+
+# Large downloaded / generated dataset files (not needed for deployment)
+dataset/raw/*
+!dataset/raw/.gitkeep
+dataset/extracted/
+dataset/processed/
+dataset/processed_50/
+
+# Trained model artifacts
+# Keep only the active inference model + mapping required by backend/config.py
+models/*.keras
+!models/model_50.keras
+models/backup_75/
+models/class_mapping.json
+models/class_mapping_50.proposed.json
+
+# Evaluation/debug artifacts (keep lightweight reports; exclude heavy/local-only captures)
+evaluation/debug_captures/
+evaluation/ui_*.png
+evaluation/inspect_8_vs_delta.png
+evaluation/phaseA_preprocess_preview_50.png
+evaluation/priority_confusion_examples.png
+evaluation/priority_confusion_examples_preprocessed.png
+evaluation/priority_correct_preprocessed_from_test.png
+evaluation/priority_misclassified_preprocessed_from_test.png
+evaluation/confusion_matrix.png
+evaluation/confusion_matrix_normalized.png
+evaluation/backup_75/
+
+# Test caches
+.pytest_cache/
+.mypy_cache/

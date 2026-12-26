@@ -1,0 +1,83 @@
+{
+  "test_samples": 4432,
+  "final_test_accuracy": 0.9124548736462094,
+  "macro_precision": 0.9117618016223542,
+  "macro_recall": 0.911031679393314,
+  "macro_f1": 0.9060703462659194,
+  "weighted_precision": 0.9166474873932284,
+  "weighted_recall": 0.9124548736462094,
+  "weighted_f1": 0.9099238176782254,
+  "most_confused_pairs": [
+    {
+      "true_symbol": "Σ",
+      "predicted_symbol": "∑",
+      "true_index": 13,
+      "predicted_index": 1,
+      "count": 43
+    },
+    {
+      "true_symbol": "⊥",
+      "predicted_symbol": "⊥",
+      "true_index": 36,
+      "predicted_index": 73,
+      "count": 30
+    },
+    {
+      "true_symbol": "⊥",
+      "predicted_symbol": "⊥",
+      "true_index": 73,
+      "predicted_index": 36,
+      "count": 21
+    },
+    {
+      "true_symbol": "Π",
+      "predicted_symbol": "∏",
+      "true_index": 63,
+      "predicted_index": 35,
+      "count": 19
+    },
+    {
+      "true_symbol": "∘",
+      "predicted_symbol": "𝒪",
+      "true_index": 46,
+      "predicted_index": 57,
+      "count": 18
+    },
+    {
+      "true_symbol": "α",
+      "predicted_symbol": "∝",
+      "true_index": 3,
+      "predicted_index": 24,
+      "count": 17
+    },
+    {
+      "true_symbol": "Π",
+      "predicted_symbol": "π",
+      "true_index": 63,
+      "predicted_index": 16,
+      "count": 15
+    },
+    {
+      "true_symbol": "∏",
+      "predicted_symbol": "Π",
+      "true_index": 35,
+      "predicted_index": 63,
+      "count": 13
+    },
+    {
+      "true_symbol": "∝",
+      "predicted_symbol": "α",
+      "true_index": 24,
+      "predicted_index": 3,
+      "count": 12
+    },
+    {
+      "true_symbol": "ℒ",
+      "predicted_symbol": "ℒ",
+      "true_index": 71,
+      "predicted_index": 62,
+      "count": 10
+    }
+  ],
+  "model_file": "models\\best_model.keras"
+}

@@ -1,0 +1,5 @@
+index,symbol,name,latex,support,correct,accuracy,precision,recall,f1,most_frequent_wrong
+10,+,Plus / addition,+,9,9,1.0,0.6923076923076923,1.0,0.8181818181818182,[]
+11,-,Minus / subtraction / hyphen-minus,-,12,12,1.0,0.35294117647058826,1.0,0.5217391304347826,[]
+17,<,Less than,<,12,12,1.0,0.75,1.0,0.8571428571428571,[]
+18,>,Greater than,>,10,10,1.0,0.7692307692307693,1.0,0.8695652173913043,[]

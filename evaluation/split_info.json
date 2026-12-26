@@ -1,0 +1,12 @@
+{
+  "strategy": "StratifiedGroupKFold (writer-group disjoint)",
+  "train_size": 35039,
+  "val_size": 4412,
+  "test_size": 4432,
+  "unique_groups": 2353,
+  "epochs_run": 14,
+  "best_val_accuracy": 0.9084315299987793,
+  "best_val_loss": 0.46306532621383667,
+  "batch_size": 128,
+  "learning_rate": 0.001
+}

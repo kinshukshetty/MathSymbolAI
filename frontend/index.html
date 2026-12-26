@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MathSymbol AI recognises handwritten mathematical symbols using a custom CNN trained on HASYv1.">
+  <title>MathSymbol AI — Handwritten Mathematical Symbol Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Animated background accents -->
+  <div class="bg-glow bg-glow--one" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">∑</span>
+        <span class="brand-text">MathSymbol <strong>AI</strong></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#workspace">Recognise</a>
+        <a href="#technology">CNN</a>
+        <a href="#dataset">Dataset</a>
+        <button class="theme-toggle" id="themeToggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= HOMEPAGE ================= -->
+    <section class="hero container" id="home">
+      <div class="hero-copy">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Checking model status…</span>
+        </div>
+        <h1>Handwritten math,<br><span class="gradient-text">recognised instantly.</span></h1>
+        <p class="tagline">Transform handwritten mathematics into recognised symbols.</p>
+        <p class="hero-description">
+          Draw, snap a photo, or upload a handwritten symbol. A custom convolutional neural
+          network trained on the HASYv1 dataset identifies it among 75 mathematical symbol
+          classes and shows its LaTeX notation alongside model confidence.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--primary btn--lg" href="#workspace" id="startRecognising">Start Recognising <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost btn--lg" href="#technology">Explore the CNN</a>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric"><span class="metric-value" id="classCountMetric">50</span><span class="metric-label">Math symbol classes</span></div>
+          <div class="metric"><span class="metric-value">32×32</span><span class="metric-label">CNN input resolution</span></div>
+          <div class="metric"><span class="metric-value">HASYv1</span><span class="metric-label">Handwritten dataset</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="symbol-orbit">
+          <div class="orbit-chip chip--a">∫</div>
+          <div class="orbit-chip chip--b">√</div>
+          <div class="orbit-chip chip--c">∑</div>
+          <div class="orbit-chip chip--d">∞</div>
+          <div class="orbit-chip chip--e">∂</div>
+          <div class="orbit-chip chip--f">≤</div>
+          <div class="orbit-card">
+            <div class="orbit-card-header"><span class="mini-dot"></span> CNN inference · 75 classes</div>
+            <div class="orbit-card-symbol">∑</div>
+            <div class="orbit-card-row"><span>Summation</span><span class="orbit-card-conf">Live confidence</span></div>
+            <div class="orbit-card-bar"><span style="width: 72%"></span></div>
+            <div class="orbit-card-latex">\sum</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="section container" id="how-it-works">
+      <div class="section-heading">
+        <span class="eyebrow">WORKFLOW</span>
+        <h2>From ink to LaTeX in three steps</h2>
+        <p>Every input method uses the exact same preprocessing and CNN as the training pipeline.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature-card">
+          <div class="feature-icon">✍</div>
+          <span class="step-number">01</span>
+          <h3>Capture a symbol</h3>
+          <p>Draw on the canvas with mouse or touch, capture a live webcam frame, or drag and drop a PNG/JPG image.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">⚙</div>
+          <span class="step-number">02</span>
+          <h3>Normalise &amp; centre</h3>
+          <p>Grayscale conversion, polarity standardisation, whitespace cropping, aspect-ratio-preserving resize and zero padding to 32×32.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-icon">🧠</div>
+          <span class="step-number">03</span>
+          <h3>CNN classification</h3>
+          <p>The trained 50-class convolutional network (10 digits + 40 math symbols) returns the recognised symbol, LaTeX form and top-3 model confidence scores.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= RECOGNITION WORKSPACE ================= -->
+    <section class="section container" id="workspace">
+      <div class="section-heading">
+        <span class="eyebrow">RECOGNITION WORKSPACE</span>
+        <h2>Choose how to provide your symbol</h2>
+        <p>One handwritten mathematical symbol at a time works best.</p>
+      </div>
+
+      <div class="workspace card">
+        <div class="tabs" role="tablist" aria-label="Input methods">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="canvas" id="tab-canvas">✍ Canvas Drawing</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="webcam" id="tab-webcam">📷 Webcam</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="upload" id="tab-upload">⬆ Image Upload</button>
+        </div>
+
+        <!-- METHOD 1: CANVAS -->
+        <div class="tab-panel active" id="panel-canvas" role="tabpanel" aria-labelledby="tab-canvas">
+          <div class="workspace-layout">
+            <div class="input-column">
+              <div class="canvas-toolbar">
+                <div class="tool-group">
+                  <button class="tool-btn active" id="toolPen" type="button" title="Pen">✍ Pen</button>
+                  <button class="tool-btn" id="toolEraser" type="button" title="Eraser">⌫ Eraser</button>
+                </div>
+                <label class="brush-control" for="brushSize">
+                  Brush <input type="range" id="brushSize" min="2" max="28" value="10">
+                  <span id="brushSizeValue">10 px</span>
+                </label>
+                <div class="tool-group">
+                  <button class="tool-btn" id="undoStroke" type="button">↶ Undo</button>
+                  <button class="tool-btn" id="clearCanvas" type="button">🗑 Clear</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="drawCanvas" width="420" height="420" aria-label="Draw a mathematical symbol here"></canvas>
+                <span class="canvas-hint" id="canvasHint">Draw one symbol with mouse or touch</span>
+              </div>
+            </div>
+
+            <div class="side-column">
+              <div class="preview-box">
+                <span class="preview-label">Drawing preview</span>
+                <div class="preview-frame"><img id="canvasPreview" alt="Canvas drawing preview"></div>
+              </div>
+              <div class="side-actions">
+                <button class="btn btn--primary btn--full" id="predictCanvas" type="button" disabled>Recognise Symbol</button>
+                <p class="micro-copy">Tip: fill a good portion of the canvas and avoid extra marks.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- METHOD 2: WEBCAM -->
+        <div class="tab-panel" id="panel-webcam" role="tabpanel" aria-labelledby="tab-webcam">
+          <div class="workspace-layout">
+            <div class="input-column">
+              <div class="camera-stage" id="cameraStage">
+                <video id="webcamVideo" autoplay playsinline muted></video>
+                <canvas id="captureCanvas" width="640" height="480" hidden></canvas>
+                <img id="webcamPreview" alt="Captured webcam image" hidden>
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                  <span class="camera-icon">📷</span>
+                  <p>Camera is off</p>
+                  <span>Start the camera to capture a handwritten symbol.</span>
+                </div>
+              </div>
+              <div class="camera-controls">
+                <button class="btn btn--primary" id="startCamera" type="button">Start Camera</button>
+                <button class="btn btn--secondary" id="captureFrame" type="button" disabled>Capture</button>
+                <button class="btn btn--secondary" id="retakeFrame" type="button" disabled>Retake</button>
+                <button class="btn btn--ghost" id="stopCamera" type="button" disabled>Stop Camera</button>
+              </div>
+              <p class="inline-message" id="cameraMessage" role="status"></p>
+            </div>
+            <div class="side-column">
+              <div class="preview-box">
+                <span class="preview-label">Captured frame</span>
+                <div class="preview-frame"><img id="webcamSidePreview" alt="Captured frame preview"></div>
+              </div>
+              <div class="side-actions">
+                <button class="btn btn--primary btn--full" id="predictWebcam" type="button" disabled>Recognise Symbol</button>
+                <p class="micro-copy">Hold the paper steady against a plain, evenly lit background.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- METHOD 3: IMAGE UPLOAD -->
+        <div class="tab-panel" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+          <div class="workspace-layout">
+            <div class="input-column">
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop an image or browse files">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg" hidden>
+                <div class="dropzone-icon">⬆</div>
+                <h3>Drag &amp; drop your symbol image</h3>
+                <p>PNG, JPG or JPEG · maximum 8 MB</p>
+                <button class="btn btn--secondary" id="browseButton" type="button">Browse files</button>
+              </div>
+              <p class="inline-message" id="uploadMessage" role="status"></p>
+              <div class="upload-actions">
+                <button class="btn btn--ghost" id="replaceImage" type="button" hidden>Replace image</button>
+                <button class="btn btn--ghost" id="removeImage" type="button" hidden>Remove</button>
+              </div>
+            </div>
+            <div class="side-column">
+              <div class="preview-box">
+                <span class="preview-label">Uploaded image</span>
+                <div class="preview-frame"><img id="uploadPreview" alt="Uploaded image preview"></div>
+              </div>
+              <div class="side-actions">
+                <button class="btn btn--primary btn--full" id="predictUpload" type="button" disabled>Recognise Symbol</button>
+                <p class="micro-copy">One clearly written symbol per image gives the best result.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHARED RESULT AREA -->
+        <div class="result-area" id="resultArea" aria-live="polite" hidden>
+          <div class="result-card card" id="resultCard">
+            <div class="result-head">
+              <span class="eyebrow">RECOGNITION RESULT</span>
+              <div class="result-badges">
+                <span class="result-badge" id="resultBadge">Custom CNN</span>
+                <span class="result-badge result-badge--correction" id="correctionBadge" hidden>Correction applied</span>
+              </div>
+            </div>
+            <div class="result-main">
+              <div class="result-glyph-box">
+                <div class="result-glyph" id="resultSymbol">∑</div>
+                <span class="result-glyph-caption" id="resultGlyphCaption">Predicted symbol</span>
+              </div>
+              <div class="result-details">
+                <div class="result-field">
+                  <span class="field-label" id="resultNameLabel">Symbol</span>
+                  <span class="field-value" id="resultName">—</span>
+                </div>
+                <div class="result-field">
+                  <span class="field-label">LaTeX</span>
+                  <code class="field-value latex-value" id="resultLatex">—</code>
+                </div>
+                <div class="result-confidence">
+                  <div class="confidence-head">
+                    <span class="field-label" id="resultConfidenceLabel">Model confidence</span>
+                    <strong id="resultConfidence">—%</strong>
+                  </div>
+                  <div class="confidence-track"><div class="confidence-fill" id="resultConfidenceBar"></div></div>
+                  <span class="confidence-note" id="confidenceNote">Model confidence, not a guaranteed probability of correctness.</span>
+                </div>
+                <div class="correction-note" id="correctionNote" hidden></div>
+              </div>
+            </div>
+            <div class="uncertain-banner" id="uncertainBanner" hidden></div>
+            <div class="alternatives">
+              <h4 id="alternativesTitle">Top 3 predictions</h4>
+              <div id="alternativesList" class="alternatives-list"></div>
+            </div>
+            <div class="result-footer">
+              <button class="btn btn--secondary" id="tryAgainButton" type="button">↻ Try Again</button>
+            </div>
+
+            <!-- Diagnostic capture (read-only debug aid; does not affect prediction/training) -->
+            <details class="debug-capture" id="debugCapturePanel">
+              <summary class="debug-capture-summary">Debug capture (diagnostic)</summary>
+              <p class="micro-copy debug-capture-note">Saves the exact input image, the 32×32 model-input image, and top-3 scores for investigation. Stored separately under <code>evaluation/debug_captures/</code> (not training data).</p>
+              <div class="debug-capture-row">
+                <label class="field-label" for="debugIntendedLabel">Intended symbol (label)</label>
+                <input id="debugIntendedLabel" class="debug-input" type="text" placeholder="e.g. 8" maxlength="20">
+                <button class="btn btn--ghost" id="saveDebugCaptureBtn" type="button">Save debug capture</button>
+              </div>
+              <p class="inline-message" id="debugCaptureStatus" role="status"></p>
+              <div class="debug-comparison" id="debugComparisonWrap" hidden>
+                <span class="preview-label">Captured comparison (original / preprocessed / top-3)</span>
+                <img id="debugComparisonImage" class="debug-comparison-image" alt="Debug capture comparison">
+                <p class="micro-copy" id="debugCapturePath"></p>
+              </div>
+            </details>
+          </div>
+          <div class="error-card card" id="errorCard" hidden>
+            <div class="error-icon">⚠</div>
+            <h3>Could not recognise this image</h3>
+            <p id="errorMessage"></p>
+            <button class="btn btn--secondary" id="errorTryAgain" type="button">↻ Try Again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CNN TECHNOLOGY ================= -->
+    <section class="section container" id="technology">
+      <div class="section-heading">
+        <span class="eyebrow">THE MODEL</span>
+        <h2>A purpose-built Convolutional Neural Network</h2>
+        <p>Trained from scratch on handwritten mathematical symbols — no pretrained vision model or external API.</p>
+      </div>
+      <div class="tech-grid">
+        <article class="card tech-card">
+          <h3>Architecture</h3>
+          <ul class="tech-list">
+            <li><strong>Input:</strong> 32×32×1 grayscale tensor</li>
+            <li><strong>3 convolutional blocks:</strong> 32 → 64 → 128 filters, 3×3 kernels, ReLU, batch normalisation and max pooling</li>
+            <li><strong>Regularisation:</strong> dropout after every block and a 256-unit dense head</li>
+            <li><strong>Output:</strong> 50-class softmax layer</li>
+          </ul>
+        </article>
+        <article class="card tech-card">
+          <h3>Training strategy</h3>
+          <ul class="tech-list">
+            <li><strong>Optimiser:</strong> Adam with categorical cross-entropy</li>
+            <li><strong>Augmentation:</strong> small rotations, shifts and scaling only — no flips that change symbol meaning</li>
+            <li><strong>Imbalance:</strong> capped inverse-frequency class weights</li>
+            <li><strong>Callbacks:</strong> early stopping, best-model checkpoint, learning-rate reduction</li>
+          </ul>
+        </article>
+        <article class="card tech-card">
+          <h3>Shared preprocessing</h3>
+          <ul class="tech-list">
+            <li><strong>Polarity:</strong> ink is always bright on a dark background</li>
+            <li><strong>Cropping:</strong> tight bounding box with a safety margin that preserves thin strokes</li>
+            <li><strong>Geometry:</strong> aspect-ratio-preserving fit and centred zero padding</li>
+            <li><strong>Values:</strong> normalised to 0–1 before inference</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= DATASET ================= -->
+    <section class="section container" id="dataset">
+      <div class="dataset-card card">
+        <div class="dataset-copy">
+          <span class="eyebrow">DATASET</span>
+          <h2>Built on HASYv1</h2>
+          <p>
+            HASYv1 (Handwritten Symbol database, version 1) contains over 160,000 handwritten
+            images of mathematical symbols written by multiple contributors. From its symbol
+            metadata we exclude ordinary letters, digits and unrelated characters, then select
+            the <strong>75 most frequent eligible mathematical symbol classes</strong>.
+          </p>
+          <p>
+            A group-disjoint split keeps adjacent samples in the same split so validation
+            and test accuracy are not inflated by near-duplicate data leakage.
+          </p>
+          <a class="btn btn--secondary" href="https://zenodo.org/records/250239" target="_blank" rel="noopener noreferrer">
+            View HASYv1 on Zenodo ↗
+          </a>
+        </div>
+        <div class="dataset-citation">
+          <span class="field-label">Citation</span>
+          <p>Scherer, P. (2017). HASYv1 – Handwritten Symbol database. Zenodo. https://doi.org/10.5281/zenodo.259822</p>
+          <span class="field-label">Selected classes</span>
+          <p>75 mathematical operators, relations, Greek letters, arrows, delimiters, functions and notation marks.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>MathSymbol AI</strong> · Transform handwritten mathematics into recognised symbols.</span>
+      <span>Custom CNN · HASYv1 · Flask + Vanilla JS</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/js/main.js" defer></script>
+  <script src="/js/canvas.js" defer></script>
+  <script src="/js/webcam.js" defer></script>
+  <script src="/js/upload.js" defer></script>
+  <script src="/js/prediction.js" defer></script>
+</body>
+</html>
