@@ -5,10 +5,13 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 MODELS_DIR = PROJECT_ROOT / "models"
-# Active model (50-class). The original 75-class model/mapping are preserved as:
-#   models/best_model.keras + models/class_mapping.json
+# Active production model (50-class LiteRT/TFLite, converted from model_50.keras).
+# Original trained Keras model is preserved as:
+#   models/model_50.keras (active 50-class source model)
+#   models/best_model.keras + models/class_mapping.json (original 75-class)
 # and also backed up under models/backup_75/ and evaluation/backup_75/.
-MODEL_PATH = MODELS_DIR / "model_50.keras"
+MODEL_PATH = MODELS_DIR / "model_50.tflite"
+KERAS_MODEL_PATH = MODELS_DIR / "model_50.keras"  # preserved reference/rollback source
 CLASS_MAPPING_PATH = MODELS_DIR / "class_mapping_50.json"
 
 # Upload validation: 8 MB is generous for a phone photo but blocks abuse.

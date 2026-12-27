@@ -28,6 +28,8 @@ from config import (  # noqa: E402
     ALLOWED_MIME_TYPES,
     FRONTEND_DIR,
     MAX_UPLOAD_BYTES,
+    MODEL_PATH,
+    CLASS_MAPPING_PATH,
 )
 from predictor import ModelNotLoadedError, SymbolPredictor  # noqa: E402
 
@@ -45,8 +47,9 @@ def create_app() -> Flask:
     predictor = None
     load_error = None
     try:
-        predictor = SymbolPredictor.load()
-        print(f"MathSymbol AI: loaded model with {predictor.num_classes} classes.")
+        predictor = SymbolPredictor.load(model_path=MODEL_PATH, mapping_path=CLASS_MAPPING_PATH)
+        backend = getattr(predictor, 'backend_name', 'unknown')
+        print(f"MathSymbol AI: loaded model ({backend}) with {predictor.num_classes} classes from {MODEL_PATH.name}.")
     except Exception as error:  # Keep Flask alive so /api/health can report it.
         load_error = str(error)
         print(f"MathSymbol AI: model load failed -> {load_error}", file=sys.stderr)

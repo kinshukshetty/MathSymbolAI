@@ -14,7 +14,28 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from tensorflow import keras
+import threading
+
+def _load_interpreter(model_path: Path):
+    """Load a TFLite/LiteRT interpreter without importing full TensorFlow when possible."""
+    errors = []
+    try:
+        from ai_edge_litert.interpreter import Interpreter  # type: ignore
+        return Interpreter(model_path=str(model_path)), 'ai_edge_litert'
+    except Exception as e:
+        errors.append(f'ai_edge_litert: {e}')
+    try:
+        from tflite_runtime.interpreter import Interpreter  # type: ignore
+        return Interpreter(model_path=str(model_path)), 'tflite_runtime'
+    except Exception as e:
+        errors.append(f'tflite_runtime: {e}')
+    try:
+        from tensorflow.lite.python.interpreter import Interpreter  # type: ignore
+        return Interpreter(model_path=str(model_path)), 'tensorflow.lite (fallback)'
+    except Exception as e:
+        errors.append(f'tensorflow.lite: {e}')
+    raise ModelNotLoadedError('No LiteRT/TFLite interpreter available. ' + ' | '.join(errors))
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PREPROCESSING_DIR = PROJECT_ROOT / "preprocessing"
@@ -45,22 +66,63 @@ class ModelNotLoadedError(RuntimeError):
     """Raised when a prediction is attempted without a trained model."""
 
 
-class SymbolPredictor:
-    """Thin wrapper around the saved CNN and its permanent class mapping."""
+class _TFLiteModelAdapter:
+    """Small adapter exposing a Keras-like predict() for the LiteRT/TFLite interpreter."""
 
-    def __init__(self, model: keras.Model, mapping: dict) -> None:
-        self.model = model
+    def __init__(self, interpreter, input_details: list[dict], output_details: list[dict], lock: threading.Lock):
+        self.interpreter = interpreter
+        self.input_details = input_details
+        self.output_details = output_details
+        self.lock = lock
+        self.input_index = int(input_details[0]["index"])
+        self.output_index = int(output_details[0]["index"])
+        self.input_shape = tuple(int(x) for x in input_details[0]["shape"])
+        self.output_shape = tuple(int(x) for x in output_details[0]["shape"])
+
+    def predict(self, x: np.ndarray, batch_size: int = 1, verbose: int = 0) -> np.ndarray:
+        arr = np.asarray(x, dtype=np.float32)
+        if arr.ndim != 4:
+            raise ValueError(f"Expected 4D input (N,H,W,C), got shape {arr.shape}")
+        outputs = []
+        with self.lock:
+            for i in range(arr.shape[0]):
+                sample = arr[i:i+1].astype(np.float32)
+                # Resize only when needed (keeps expected fixed shape for normal case).
+                expected = tuple(int(v) for v in self.input_details[0]["shape"])
+                if tuple(sample.shape) != expected:
+                    self.interpreter.resize_tensor_input(self.input_index, list(sample.shape))
+                    self.interpreter.allocate_tensors()
+                    # refresh details after resize
+                    self.input_details = self.interpreter.get_input_details()
+                    self.output_details = self.interpreter.get_output_details()
+                    self.input_index = int(self.input_details[0]["index"])
+                    self.output_index = int(self.output_details[0]["index"])
+                self.interpreter.set_tensor(self.input_index, sample)
+                self.interpreter.invoke()
+                out = np.asarray(self.interpreter.get_tensor(self.output_index))
+                outputs.append(out[0] if out.ndim > 1 else out)
+        return np.asarray(outputs, dtype=np.float32)
+
+
+class SymbolPredictor:
+    """Thin wrapper around the saved LiteRT/TFLite model and its permanent class mapping."""
+
+    def __init__(self, model: _TFLiteModelAdapter, mapping: dict, *, model_path: Path, backend_name: str = "litert") -> None:
+        self.model = model  # adapter with predict(); keeps compatibility with existing tests/scripts
+        self.interpreter = model.interpreter
         self.mapping = mapping
         self.classes: list[dict] = mapping["classes"]
         self.num_classes = int(mapping["num_classes"])
+        self.model_path = Path(model_path)
+        self.backend_name = backend_name
 
     @classmethod
     def load(cls, model_path: Path = MODEL_PATH, mapping_path: Path = CLASS_MAPPING_PATH):
-        """Load the saved .keras model and class_mapping.json exactly once."""
+        """Load the saved .tflite model and class_mapping.json exactly once."""
         if not model_path.is_file():
             raise ModelNotLoadedError(
                 f"Trained model not found at {model_path}. "
-                "Run the training pipeline before starting Flask."
+                "Run the conversion/training pipeline before starting Flask."
             )
         if not mapping_path.is_file():
             raise ModelNotLoadedError(
@@ -77,14 +139,25 @@ class SymbolPredictor:
                 "Class mapping is invalid: num_classes does not match classes list."
             )
 
-        model = keras.models.load_model(str(model_path))
-        output_units = int(model.output_shape[-1])
-        if output_units != num_classes:
+        interpreter, backend_name = _load_interpreter(model_path)
+        interpreter.allocate_tensors()
+        input_details = interpreter.get_input_details()
+        output_details = interpreter.get_output_details()
+        if not input_details or not output_details:
+            raise ModelNotLoadedError("LiteRT model has missing input/output tensor details.")
+
+        in_shape = tuple(int(v) for v in input_details[0].get("shape", []))
+        out_shape = tuple(int(v) for v in output_details[0].get("shape", []))
+        # Validate expected model contract.
+        if len(in_shape) != 4 or in_shape[1:] != (32, 32, 1):
+            raise ModelNotLoadedError(f"Unexpected LiteRT input shape {in_shape}; expected (*, 32, 32, 1).")
+        if len(out_shape) != 2 or int(out_shape[-1]) != num_classes:
             raise ModelNotLoadedError(
-                f"Model/mapping mismatch: model outputs {output_units} classes but mapping defines {num_classes}. "
+                f"Model/mapping mismatch: LiteRT outputs {out_shape[-1] if out_shape else '?'} classes but mapping defines {num_classes}. "
                 "Refusing to start with an incompatible pair."
             )
-        return cls(model, mapping)
+        adapter = _TFLiteModelAdapter(interpreter, input_details, output_details, threading.Lock())
+        return cls(adapter, mapping, model_path=model_path, backend_name=backend_name)
 
     @staticmethod
     def extract_image_bytes(raw_body: str | bytes) -> bytes:

@@ -31,11 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = PROJECT_ROOT / "dataset" / "processed"
@@ -333,6 +329,8 @@ def prepare_dataset(limit_per_class: int | None = None, max_per_class: int | Non
       dataset/processed/groups_source.npy   (N,) group/block ID
       dataset/processed/paths_source.npy    (N,) image paths
     """
+    import pandas as pd
+
     labels_csv = PROCESSED_DIR / "verified_labels.csv"
     selected_csv = PROCESSED_DIR / "selected_classes.csv"
     for required in (labels_csv, selected_csv):
@@ -448,6 +446,11 @@ def _derive_writer_group(relative_path: str) -> str:
 
 def make_visual_examples(max_per_class: int = 1) -> None:
     """Create before/after preprocessing examples and a 75-class sample grid."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import pandas as pd
+
     GRAPHS_DIR.mkdir(parents=True, exist_ok=True)
     selected = pd.read_csv(PROCESSED_DIR / "selected_classes.csv")
     labels = pd.read_csv(PROCESSED_DIR / "verified_labels.csv")

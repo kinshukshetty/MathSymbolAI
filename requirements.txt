@@ -1,12 +1,10 @@
-# MathSymbol AI - Python dependencies (deployment-ready)
+# MathSymbol AI - Python dependencies (deployment-ready / Render production)
 # Recommended Python: 3.11 (Render default) / 3.10-3.12 compatible.
-# For local dev on newer Python, use a compatible TF build as needed.
+# Production inference uses LiteRT/TFLite runtime (no full TensorFlow install).
 
 Flask>=3.0,<3.2
 gunicorn>=22.0,<24
-tensorflow-cpu>=2.16,<2.21
+ai-edge-litert>=2.1.2,<3
 numpy>=1.26,<2.2
 opencv-python-headless>=4.9,<5
 Pillow>=10,<12
-matplotlib>=3.8,<4
-pandas>=2.2,<3
